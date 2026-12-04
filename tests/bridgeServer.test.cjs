@@ -113,3 +113,84 @@ test("WebNowPlaying Rev 2 adapter handshakes and parses timeline updates", async
     bridge.stop();
   }
 });
+
+test("MediaHub ignores stale frozen SMTC polls while playing and syncs immediately on seek or pause", async () => {
+  const { EventEmitter } = require("node:events");
+  const { MediaHub } = require("../src/mediaHub");
+
+  const fakeBridge = new EventEmitter();
+  fakeBridge.start = () => {};
+  fakeBridge.stop = () => {};
+  fakeBridge.sendCommand = () => false;
+
+  const fakeSmtc = new EventEmitter();
+  fakeSmtc.available = true;
+  fakeSmtc.start = () => {};
+  fakeSmtc.stop = () => {};
+  fakeSmtc.readBestSession = () => null;
+  fakeSmtc.sendCommand = () => true;
+
+  const hub = new MediaHub({ bridgeServer: fakeBridge, smtcProvider: fakeSmtc, logger: silentLogger });
+
+  // Initial SMTC playback starts at 10s
+  fakeSmtc.emit("smtc-update", {
+    source: "windows-smtc",
+    appId: "chrome.exe",
+    title: "Test YouTube Video",
+    duration: 600,
+    position: 10,
+    rawPosition: 10,
+    isPlaying: true,
+    playbackRate: 1,
+    hasTimeline: true,
+  });
+
+  // Simulate 3 seconds having elapsed smoothly in MediaHub
+  hub.current.lastSyncMs = Date.now() - 3000;
+  assert.ok(hub.getState().position >= 12.9, "Position should interpolate forward to ~13s");
+
+  // Periodic SMTC poll returns the exact same frozen rawPosition = 10 while still playing
+  fakeSmtc.emit("smtc-update", {
+    source: "windows-smtc",
+    appId: "chrome.exe",
+    title: "Test YouTube Video",
+    duration: 600,
+    position: 10,
+    rawPosition: 10,
+    isPlaying: true,
+    playbackRate: 1,
+    hasTimeline: true,
+  });
+
+  assert.ok(hub.getState().position >= 12.9, "Stale SMTC poll must NOT jump timeline back to 10s");
+
+  // Real seek event arrives with a new rawPosition = 120s
+  fakeSmtc.emit("smtc-update", {
+    source: "windows-smtc",
+    appId: "chrome.exe",
+    title: "Test YouTube Video",
+    duration: 600,
+    position: 120,
+    rawPosition: 120,
+    isPlaying: true,
+    playbackRate: 1,
+    hasTimeline: true,
+  });
+
+  assert.ok(Math.abs(hub.getState().position - 120) < 0.5, "Real seek must sync immediately to 120s");
+
+  // Pause event arrives with real position = 125s
+  fakeSmtc.emit("smtc-update", {
+    source: "windows-smtc",
+    appId: "chrome.exe",
+    title: "Test YouTube Video",
+    duration: 600,
+    position: 125,
+    rawPosition: 125,
+    isPlaying: false,
+    playbackRate: 1,
+    hasTimeline: true,
+  });
+
+  assert.equal(hub.getState().position, 125, "Pause must sync cleanly to 125s");
+});

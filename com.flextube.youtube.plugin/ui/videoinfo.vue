@@ -194,6 +194,25 @@
           <input type="color" :value="d.bgColor" @input="setColor('bgColor', $event.target.value)" />
         </div>
 
+        <v-row dense class="mb-2 align-center">
+          <v-col cols="6">
+            <v-switch v-model="d.showBorder" color="error" density="compact" inset hide-details label="Rounded Border" @update:model-value="sync" />
+          </v-col>
+          <v-col cols="6">
+            <div class="text-caption">Corner Radius: {{ d.borderRadius }}px</div>
+            <v-slider
+              v-model="d.borderRadius"
+              :min="0"
+              :max="24"
+              :step="1"
+              density="compact"
+              color="error"
+              hide-details
+              @update:model-value="sync"
+            />
+          </v-col>
+        </v-row>
+
         <v-select
           v-model="d.tapAction"
           :items="tapActions"
@@ -241,6 +260,10 @@ const DEFAULTS = {
   thumbnailMode: "auto",
   bgMode: "ambient",
   bgColor: "#000000",
+  borderRadius: 10,
+  showBorder: true,
+  borderWidth: 1.5,
+  borderColor: "",
   tapAction: "togglePlayPause",
 };
 

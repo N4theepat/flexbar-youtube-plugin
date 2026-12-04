@@ -75,12 +75,13 @@ class SmtcProvider extends EventEmitter {
       this.monitor = new this.SMTCMonitor();
       this.available = true;
 
-      const trigger = () => this._scheduleRead(90);
+      const trigger = () => this._scheduleRead(60);
       this.monitor.on("session-media-changed", trigger);
       this.monitor.on("session-playback-changed", trigger);
-      this.monitor.on("session-timeline-changed", () => this._scheduleRead(40));
+      this.monitor.on("session-timeline-changed", () => this._scheduleRead(10));
       this.monitor.on("current-session-changed", trigger);
-      this.monitor.on("sessions-changed", trigger);
+      this.monitor.on("session-added", trigger);
+      this.monitor.on("session-removed", trigger);
 
       this._scheduleRead(50);
       this.logger.info("Windows 11 SMTC Monitor initialized.");
@@ -161,9 +162,20 @@ class SmtcProvider extends EventEmitter {
       if (!title) return null;
 
       const duration = Math.max(0, Number(timeline.duration ?? timeline.endTime) || 0);
-      const position = Math.max(0, Number(timeline.position) || 0);
+      const rawPosition = Math.max(0, Number(timeline.position) || 0);
       const isPlaying = playback.playbackStatus === 4 || playback.status === "Playing";
+      const playbackRate = Number(playback.playbackRate) > 0 ? Number(playback.playbackRate) : 1;
       const thumbBuf = Buffer.isBuffer(media.thumbnail) && media.thumbnail.length > 0 ? media.thumbnail : null;
+
+      const now = Date.now();
+      const rawUpdatedAt = Number(timeline.lastUpdatedTime ?? chosen.lastUpdatedTime) || 0;
+      const hasValidUpdatedAt = rawUpdatedAt > 1e12 && rawUpdatedAt <= now + 5000 && now - rawUpdatedAt < 24 * 3600 * 1000;
+
+      let position = rawPosition;
+      if (isPlaying && hasValidUpdatedAt) {
+        const elapsedSec = Math.max(0, (now - rawUpdatedAt) / 1000) * playbackRate;
+        position = duration > 0 ? Math.min(duration, rawPosition + elapsedSec) : rawPosition + elapsedSec;
+      }
 
       return {
         source: "windows-smtc",
@@ -173,14 +185,16 @@ class SmtcProvider extends EventEmitter {
         artBuffer: thumbBuf,
         duration,
         position,
+        rawPosition,
+        timelineUpdatedAt: hasValidUpdatedAt ? rawUpdatedAt : 0,
         buffered: 0,
-        playbackRate: Number(playback.playbackRate) > 0 ? Number(playback.playbackRate) : 1,
+        playbackRate,
         isPlaying,
         isLive: false,
         chapters: [],
         currentChapter: "",
         hasTimeline: duration > 0,
-        updatedAt: Date.now(),
+        updatedAt: now,
       };
     } catch {
       return null;

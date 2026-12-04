@@ -1,7 +1,7 @@
 {
   "name": "FlexTube Video Info",
   "uuid": "com.flextube.youtube",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "FlexTube",
   "entry": "backend/plugin.cjs",
   "description": "Adaptive YouTube & Windows 11 video player info with Full Video Title, customizable YouTube Timeline, 00:01 / -09:59 / 10:00 timestamps, and LINE Seed Sans TH Bold typography.",
@@ -72,6 +72,10 @@
           "titleOverflow": "auto",
           "bgMode": "ambient",
           "bgColor": "#000000",
+          "borderRadius": 10,
+          "showBorder": true,
+          "borderWidth": 1.5,
+          "borderColor": "",
           "tapAction": "togglePlayPause"
         }
       },

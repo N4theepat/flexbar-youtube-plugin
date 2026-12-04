@@ -129,6 +129,18 @@ function normalizeRenderOptions(globalConfig = {}, keyData = {}) {
     showKnob: merged.showKnob !== false,
     knobSize: clamp(Number(merged.knobSize) || 8, 5, 13),
     showChapters: merged.showChapters !== false,
+
+    // Key frame rounded corners & border
+    borderRadius:
+      merged.borderRadius !== undefined && Number.isFinite(Number(merged.borderRadius))
+        ? clamp(Number(merged.borderRadius), 0, 24)
+        : 10,
+    showBorder: merged.showBorder !== false,
+    borderWidth:
+      merged.borderWidth !== undefined && Number.isFinite(Number(merged.borderWidth))
+        ? clamp(Number(merged.borderWidth), 0, 4)
+        : 1.5,
+    borderColor: validHex(merged.borderColor, "") || "rgba(255, 255, 255, 0.18)",
   };
 }
 
@@ -621,6 +633,13 @@ async function renderVideoInfoBlock(media = {}, width = 600, globalConfig = {}, 
   }
   const accent = media.accentColor || (thumbImg ? extractVibrantColor(thumbImg) : null);
 
+  ctx.clearRect(0, 0, safeWidth, height);
+  ctx.save();
+  if (opts.borderRadius > 0) {
+    roundRectPath(ctx, 0, 0, safeWidth, height, opts.borderRadius);
+    ctx.clip();
+  }
+
   drawBackground(ctx, safeWidth, height, opts, accent);
 
   const timeDisplay = buildTimeDisplay(
@@ -824,6 +843,25 @@ async function renderVideoInfoBlock(media = {}, width = 600, globalConfig = {}, 
       const barY = Math.min(height - barH - 2, Math.round(52 - barH / 2));
       drawYoutubeTimeline(ctx, contentLeft, barY, contentWidth, barH, media, opts, accent);
     }
+  }
+
+  ctx.restore();
+
+  if (opts.showBorder && opts.borderWidth > 0) {
+    const inset = opts.borderWidth / 2;
+    ctx.save();
+    roundRectPath(
+      ctx,
+      inset,
+      inset,
+      safeWidth - opts.borderWidth,
+      height - opts.borderWidth,
+      Math.max(0, opts.borderRadius - inset)
+    );
+    ctx.strokeStyle = opts.borderColor;
+    ctx.lineWidth = opts.borderWidth;
+    ctx.stroke();
+    ctx.restore();
   }
 
   return canvas.toDataURL("image/png");

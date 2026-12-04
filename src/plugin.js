@@ -45,6 +45,10 @@ let globalConfig = {
   showChapters: true,
   bgMode: "ambient",
   bgColor: "#000000",
+  borderRadius: 10,
+  showBorder: true,
+  borderWidth: 1.5,
+  borderColor: "",
   thumbnailMode: "auto",
   showPlayBadge: true,
   showChannelName: true,
@@ -189,14 +193,14 @@ mediaHub.on("change", (state) => {
   void renderAllActiveKeys(false);
 });
 
-// 1-second playback clock ticker
+// 250ms (4 FPS) realtime playback ticker for crisp second transitions & smooth timeline movement
 const secondTimer = setInterval(() => {
   if (activeKeys.size === 0) return;
   const state = mediaHub.getState();
   if (state.isPlaying) {
     void renderAllActiveKeys(false);
   }
-}, 1000);
+}, 250);
 secondTimer.unref?.();
 
 // Periodic Windows SMTC resync fallback (every 3s) for apps that don't fire timeline events

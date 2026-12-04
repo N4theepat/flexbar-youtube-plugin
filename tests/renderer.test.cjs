@@ -84,3 +84,24 @@ test("renders 2170x60 DirectDraw interactive player strip with valid timeline hi
   assert.ok(hitZones.timeline.x1 > hitZones.timeline.x0 + 400);
   assert.equal(hitZones.buttons.length, 5);
 });
+
+test("renders Video Info key with rounded transparent outer corners by default", async () => {
+  initFonts(resourcesDir);
+  const { loadImage } = require("@napi-rs/canvas");
+  const dataUrl = await renderVideoInfoBlock(
+    { title: "Rounded Key Test", position: 10, duration: 120, isPlaying: true },
+    360,
+    {},
+    { bgMode: "youtube_dark", borderRadius: 10, showBorder: true },
+    0
+  );
+  const pngBuf = Buffer.from(dataUrl.split(",")[1], "base64");
+  const img = await loadImage(pngBuf);
+  const c = createCanvas(360, 60);
+  const ctx = c.getContext("2d");
+  ctx.drawImage(img, 0, 0);
+  const cornerAlpha = ctx.getImageData(0, 0, 1, 1).data[3];
+  const centerAlpha = ctx.getImageData(180, 30, 1, 1).data[3];
+  assert.equal(cornerAlpha, 0, "Outer corner (0,0) should be transparent for rounded key border");
+  assert.equal(centerAlpha, 255, "Center of key should be opaque");
+});

@@ -51,6 +51,7 @@ class MediaHub extends EventEmitter {
     this.artImage = null;
     this.accentColor = null;
     this.artPendingKey = "";
+    this._lastSmtcAnchor = null;
 
     this.current = this._emptyState();
 
@@ -149,6 +150,7 @@ class MediaHub extends EventEmitter {
       this.artCacheKey = "";
       this.artImage = null;
       this.accentColor = null;
+      this._lastSmtcAnchor = null;
       if (wasActive) this.emit("change", this.getState());
       return;
     }
@@ -157,7 +159,40 @@ class MediaHub extends EventEmitter {
     const titleChanged = snap.title !== prev.title || snap.source !== prev.source;
     const playChanged = snap.isPlaying !== prev.isPlaying;
     const expectedNow = this.getInterpolatedPosition();
-    const posJump = Math.abs((snap.position || 0) - expectedNow) > 1.25;
+
+    // Windows SMTC (especially Chromium/Edge/Firefox on YouTube) often keeps timeline.position
+    // frozen at the last play/seek snapshot while the video continues playing. When periodic
+    // refreshSmtc() polls return the exact same rawPosition while playing, do NOT snap backward.
+    let isStaleSmtcTimeline = false;
+    if (snap.source === "windows-smtc") {
+      const rawPos = Number.isFinite(snap.rawPosition) ? snap.rawPosition : Number(snap.position) || 0;
+      const anchor = this._lastSmtcAnchor;
+      if (
+        anchor &&
+        !titleChanged &&
+        !playChanged &&
+        snap.isPlaying &&
+        prev.source === "windows-smtc" &&
+        anchor.isPlaying &&
+        anchor.title === snap.title &&
+        Math.abs((anchor.duration || 0) - (snap.duration || 0)) < 1 &&
+        Math.abs(rawPos - anchor.rawPosition) < 0.05
+      ) {
+        isStaleSmtcTimeline = true;
+      }
+      this._lastSmtcAnchor = {
+        appId: snap.appId || "",
+        title: snap.title,
+        duration: snap.duration || 0,
+        rawPosition: rawPos,
+        isPlaying: Boolean(snap.isPlaying),
+        timelineUpdatedAt: snap.timelineUpdatedAt || 0,
+      };
+    } else {
+      this._lastSmtcAnchor = null;
+    }
+
+    const posJump = !isStaleSmtcTimeline && Math.abs((snap.position || 0) - expectedNow) > 0.5;
 
     if (titleChanged || playChanged || posJump || prev.lastSyncMs === 0) {
       this.current.basePosition = snap.position || 0;
