@@ -1,0 +1,8 @@
+{
+  "youtubePort": 29745,
+  "wnpPort": 8974,
+  "enableWnp": true,
+  "fontFamily": "LINE Seed Sans TH Bold",
+  "timelinePreset": "youtube",
+  "timePreset": "trio"
+}

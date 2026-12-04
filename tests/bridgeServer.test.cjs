@@ -1,0 +1,115 @@
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const WebSocket = require("ws");
+const { BridgeServer } = require("../src/bridgeServer");
+
+const silentLogger = { info() {}, warn() {}, debug() {}, error() {} };
+
+test("YouTube Bridge receives WebSocket state and dispatches seekTo / togglePlayPause commands", async () => {
+  const ytPort = 39101;
+  const wnpPort = 39102;
+  const bridge = new BridgeServer(silentLogger);
+  bridge.configure({ youtubePort: ytPort, wnpPort, enableWnp: true });
+  bridge.start();
+
+  try {
+    await new Promise((r) => setTimeout(r, 120));
+
+    const updates = [];
+    bridge.on("youtube-update", (u) => updates.push(u));
+
+    const client = new WebSocket(`ws://127.0.0.1:${ytPort}`);
+    await new Promise((resolve, reject) => {
+      client.once("open", resolve);
+      client.once("error", reject);
+    });
+
+    const receivedCommands = [];
+    client.on("message", (raw) => {
+      receivedCommands.push(JSON.parse(String(raw)));
+    });
+
+    client.send(
+      JSON.stringify({
+        tabId: "tab-42",
+        hasVideo: true,
+        videoId: "dQw4w9WgXcQ",
+        title: "Sample YouTube Video",
+        channel: "Sample Channel",
+        duration: 600,
+        currentTime: 1,
+        buffered: 120,
+        isPlaying: true,
+      })
+    );
+
+    await new Promise((r) => setTimeout(r, 80));
+    assert.ok(updates.length >= 1);
+    assert.equal(updates[updates.length - 1].title, "Sample YouTube Video");
+    assert.equal(updates[updates.length - 1].position, 1);
+    assert.equal(updates[updates.length - 1].duration, 600);
+
+    const dispatched = bridge.sendCommand("seekTo", 240);
+    assert.equal(dispatched, true);
+    await new Promise((r) => setTimeout(r, 80));
+    assert.equal(receivedCommands.length, 1);
+    assert.equal(receivedCommands[0].action, "seekTo");
+    assert.equal(receivedCommands[0].value, 240);
+
+    client.close();
+  } finally {
+    bridge.stop();
+  }
+});
+
+test("WebNowPlaying Rev 2 adapter handshakes and parses timeline updates", async () => {
+  const ytPort = 39103;
+  const wnpPort = 39104;
+  const bridge = new BridgeServer(silentLogger);
+  bridge.configure({ youtubePort: ytPort, wnpPort, enableWnp: true });
+  bridge.start();
+
+  try {
+    await new Promise((r) => setTimeout(r, 120));
+
+    const wnpUpdates = [];
+    bridge.on("wnp-update", (u) => wnpUpdates.push(u));
+
+    const client = new WebSocket(`ws://127.0.0.1:${wnpPort}`);
+    const serverMsgs = [];
+    client.on("message", (m) => serverMsgs.push(String(m)));
+
+    await new Promise((resolve, reject) => {
+      client.once("open", resolve);
+      client.once("error", reject);
+    });
+
+    await new Promise((r) => setTimeout(r, 60));
+    assert.ok(serverMsgs.some((m) => m.startsWith("ADAPTER_VERSION ")));
+
+    client.send("PLAYER_NAME YouTube");
+    client.send("TITLE Thai Music Video ทดสอบภาษาไทย");
+    client.send("ARTIST Official Channel");
+    client.send("DURATION_SECONDS 600");
+    client.send("POSITION_SECONDS 1");
+    client.send("STATE PLAYING");
+
+    await new Promise((r) => setTimeout(r, 80));
+    const latest = wnpUpdates[wnpUpdates.length - 1];
+    assert.ok(latest);
+    assert.equal(latest.title, "Thai Music Video ทดสอบภาษาไทย");
+    assert.equal(latest.duration, 600);
+    assert.equal(latest.position, 1);
+    assert.equal(latest.isPlaying, true);
+
+    bridge.sendCommand("seekTo", 300);
+    await new Promise((r) => setTimeout(r, 60));
+    assert.ok(serverMsgs.includes("TRY_SET_POSITION 300:"));
+
+    client.close();
+  } finally {
+    bridge.stop();
+  }
+});

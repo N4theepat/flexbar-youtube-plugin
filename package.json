@@ -1,0 +1,36 @@
+{
+  "name": "flexbar-youtube-plugin",
+  "version": "1.0.0",
+  "description": "Adaptive YouTube & Windows 11 Video Info, Customizable Timeline, and Scrubber Plugin for ENIAC Flexbar",
+  "license": "MIT",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "build": "rollup -c",
+    "dev": "rollup -c -w",
+    "test": "node --test tests/*.test.cjs",
+    "preview": "node scripts/generate-previews.cjs",
+    "install:win-binaries": "node scripts/fetch-win-binaries.cjs",
+    "plugin:validate": "node scripts/pack-and-validate.cjs validate",
+    "plugin:pack": "node scripts/pack-and-validate.cjs pack",
+    "plugin:link": "flexcli plugin link --path com.flextube.youtube.plugin --uuid com.flextube.youtube",
+    "plugin:unlink": "flexcli plugin unlink --uuid com.flextube.youtube --silent",
+    "plugin:restart": "flexcli plugin restart --uuid com.flextube.youtube",
+    "plugin:debug": "flexcli plugin debug --uuid com.flextube.youtube",
+    "plugin:install": "flexcli plugin install --path ./com.flextube.youtube.flexplugin --force"
+  },
+  "dependencies": {
+    "@coooookies/windows-smtc-monitor": "^1.0.12",
+    "@eniac/flexdesigner": "^1.0.7",
+    "@napi-rs/canvas": "^0.1.68",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@eniac/flexcli": "^1.0.7",
+    "@rollup/plugin-commonjs": "^28.0.0",
+    "@rollup/plugin-json": "^6.1.0",
+    "@rollup/plugin-node-resolve": "^15.3.0",
+    "glob": "^11.0.1",
+    "rollup": "^4.24.0"
+  }
+}

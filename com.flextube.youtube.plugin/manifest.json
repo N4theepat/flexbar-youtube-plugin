@@ -1,0 +1,260 @@
+{
+  "name": "FlexTube Video Info",
+  "uuid": "com.flextube.youtube",
+  "version": "1.0.0",
+  "author": "FlexTube",
+  "entry": "backend/plugin.cjs",
+  "description": "Adaptive YouTube & Windows 11 video player info with Full Video Title, customizable YouTube Timeline, 00:01 / -09:59 / 10:00 timestamps, and LINE Seed Sans TH Bold typography.",
+  "repo": "https://github.com/N4theepat/flexbar-youtube-plugin",
+  "sdk": {
+    "version": "1.0.7"
+  },
+  "software": {
+    "minimumVersion": "2.0.0"
+  },
+  "os": [
+    {
+      "platform": "windows",
+      "minimumVersion": "10"
+    },
+    {
+      "platform": "mac",
+      "minimumVersion": "12"
+    }
+  ],
+  "device": [
+    {
+      "name": "flexbar",
+      "version": "1.0.0"
+    }
+  ],
+  "configPage": "global_config",
+  "keyLibrary": {
+    "title": "$PluginName",
+    "style": {
+      "icon": "mdi mdi-youtube"
+    },
+    "children": [
+      {
+        "title": "$VideoInfo.Title",
+        "tip": "$VideoInfo.Tip",
+        "cid": "com.flextube.youtube.videoinfo",
+        "config": {
+          "keyType": "default",
+          "clickable": true,
+          "platform": ["windows", "mac"]
+        },
+        "flags": ["disable-fg", "disable-bg-styles"],
+        "style": {
+          "bgColor": "#000000",
+          "icon": "mdi mdi-youtube",
+          "width": 600,
+          "borderStyle": "none"
+        },
+        "data": {
+          "path": "",
+          "timelinePreset": "youtube",
+          "timelineColor": "#FF0033",
+          "timelineGradientEnd": "#FF2A6D",
+          "useTimelineGradient": true,
+          "timelineHeight": 4,
+          "timelineRounded": true,
+          "timelineFullBleed": false,
+          "showBuffered": true,
+          "showKnob": true,
+          "knobSize": 8,
+          "showChapters": true,
+          "timePreset": "trio",
+          "timeSeparator": " / ",
+          "padMinutes": true,
+          "layoutMode": "auto",
+          "thumbnailMode": "auto",
+          "titleOverflow": "auto",
+          "bgMode": "ambient",
+          "bgColor": "#000000",
+          "tapAction": "togglePlayPause"
+        }
+      },
+      {
+        "title": "$Scrubber.Title",
+        "tip": "$Scrubber.Tip",
+        "cid": "com.flextube.youtube.scrubber",
+        "config": {
+          "keyType": "slider",
+          "platform": ["windows", "mac"]
+        },
+        "style": {
+          "icon": "mdi mdi-ray-vertex",
+          "width": 440,
+          "bgColor": "#121216",
+          "slider": {
+            "color": "#FF0033",
+            "width": 340,
+            "format": "%0.0f %%",
+            "min": 0,
+            "max": 100,
+            "decimals": 0
+          }
+        },
+        "data": {
+          "path": ""
+        }
+      },
+      {
+        "title": "$DirectPlayer.Title",
+        "tip": "$DirectPlayer.Tip",
+        "cid": "com.flextube.youtube.directplayer",
+        "config": {
+          "keyType": "directDraw",
+          "platform": ["windows", "mac"]
+        },
+        "style": {
+          "icon": "mdi mdi-dock-bottom",
+          "width": 360
+        },
+        "data": {
+          "path": "",
+          "timelinePreset": "youtube",
+          "timelineHeight": 5,
+          "showKnob": true,
+          "knobSize": 10,
+          "timePreset": "trio"
+        }
+      },
+      {
+        "title": "$PlayPause.Title",
+        "tip": "$PlayPause.Tip",
+        "cid": "com.flextube.youtube.playpause",
+        "config": {
+          "keyType": "default",
+          "clickable": true,
+          "platform": ["windows", "mac"]
+        },
+        "style": {
+          "bgColor": "#18181C",
+          "icon": "mdi mdi-play-pause",
+          "width": 120,
+          "showTitle": false
+        },
+        "data": {
+          "path": ""
+        }
+      },
+      {
+        "title": "$Rewind.Title",
+        "tip": "$Rewind.Tip",
+        "cid": "com.flextube.youtube.rewind",
+        "config": {
+          "keyType": "default",
+          "clickable": true,
+          "platform": ["windows", "mac"]
+        },
+        "style": {
+          "bgColor": "#18181C",
+          "icon": "mdi mdi-rewind-10",
+          "width": 120,
+          "showTitle": false
+        },
+        "data": {
+          "path": "",
+          "seekSeconds": 10
+        }
+      },
+      {
+        "title": "$Forward.Title",
+        "tip": "$Forward.Tip",
+        "cid": "com.flextube.youtube.forward",
+        "config": {
+          "keyType": "default",
+          "clickable": true,
+          "platform": ["windows", "mac"]
+        },
+        "style": {
+          "bgColor": "#18181C",
+          "icon": "mdi mdi-fast-forward-10",
+          "width": 120,
+          "showTitle": false
+        },
+        "data": {
+          "path": "",
+          "seekSeconds": 10
+        }
+      },
+      {
+        "title": "$Previous.Title",
+        "tip": "$Previous.Tip",
+        "cid": "com.flextube.youtube.previous",
+        "config": {
+          "keyType": "default",
+          "clickable": true,
+          "platform": ["windows", "mac"]
+        },
+        "style": {
+          "bgColor": "#18181C",
+          "icon": "mdi mdi-skip-previous",
+          "width": 110,
+          "showTitle": false
+        },
+        "data": {
+          "path": ""
+        }
+      },
+      {
+        "title": "$Next.Title",
+        "tip": "$Next.Tip",
+        "cid": "com.flextube.youtube.next",
+        "config": {
+          "keyType": "default",
+          "clickable": true,
+          "platform": ["windows", "mac"]
+        },
+        "style": {
+          "bgColor": "#18181C",
+          "icon": "mdi mdi-skip-next",
+          "width": 110,
+          "showTitle": false
+        },
+        "data": {
+          "path": ""
+        }
+      }
+    ]
+  },
+  "local": {
+    "en": {
+      "PluginName": "FlexTube Video",
+      "VideoInfo": {
+        "Title": "YouTube Video Info",
+        "Tip": "Adaptive video info block: Full Video Title, customizable YouTube Timeline, and 00:01 / -09:59 / 10:00 in LINE Seed Sans TH Bold"
+      },
+      "Scrubber": {
+        "Title": "Timeline Scrubber",
+        "Tip": "Drag on Flexbar to seek anywhere in the playing YouTube video"
+      },
+      "DirectPlayer": {
+        "Title": "Full-Bar YouTube Strip",
+        "Tip": "Full 2170px interactive DirectDraw player strip with touch-to-seek YouTube timeline and transport buttons"
+      },
+      "PlayPause": {
+        "Title": "Play / Pause",
+        "Tip": "Toggle video playback with live play/pause icon sync"
+      },
+      "Rewind": {
+        "Title": "Rewind -10s",
+        "Tip": "Seek backward in the active video (configurable seconds)"
+      },
+      "Forward": {
+        "Title": "Forward +10s",
+        "Tip": "Seek forward in the active video (configurable seconds)"
+      },
+      "Previous": {
+        "Title": "Previous Video",
+        "Tip": "Restart or jump to previous video"
+      },
+      "Next": {
+        "Title": "Next Video",
+        "Tip": "Skip to next video in playlist/autoplay"
+      }
+    }
+  }
+}

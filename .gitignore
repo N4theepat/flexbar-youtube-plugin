@@ -1,0 +1,10 @@
+node_modules/
+vendor/
+com.flextube.youtube.plugin/backend/
+com.flextube.youtube.plugin/logs/
+com.flextube.youtube.plugin/resources/browser-extension/
+com.flextube.youtube.plugin/resources/flexbar-youtube-bridge.user.js
+*.flexplugin
+*.zip
+*.log
+.DS_Store

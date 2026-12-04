@@ -1,0 +1,44 @@
+name: Build and Release Flexbar Plugin
+
+on:
+  push:
+    tags:
+      - "v*"
+      - "[0-9]+.[0-9]+.[0-9]+"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - run: npm ci
+      - run: npm run install:win-binaries
+      - run: node scripts/build-icons.cjs
+      - run: npm run build
+      - run: npm test
+      - run: npm run plugin:validate
+      - run: npm run plugin:pack
+      - uses: actions/upload-artifact@v4
+        with:
+          name: com.flextube.youtube.flexplugin
+          path: com.flextube.youtube.flexplugin
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: com.flextube.youtube.flexplugin
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: com.flextube.youtube.flexplugin
