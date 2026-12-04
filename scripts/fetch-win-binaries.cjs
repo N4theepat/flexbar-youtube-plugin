@@ -29,6 +29,7 @@ try {
     const tgzName = execFileSync("npm", ["pack", spec, "--silent"], {
       cwd: tmpDir,
       encoding: "utf8",
+      shell: process.platform === "win32",
     }).trim();
     const tgzPath = path.join(tmpDir, tgzName);
     const extractDir = path.join(tmpDir, tgzName.replace(/\.tgz$/, ""));
